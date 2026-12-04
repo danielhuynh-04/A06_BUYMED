@@ -72,19 +72,23 @@ Chi tiết đầy đủ xem tại [QA_REPORT.md](QA_REPORT.md).
 
 ---
 
-## 4. Cấu trúc hai bản Prompt thiết kế & sử dụng (Sanitized Reference)
+## 4. Toàn văn & cấu trúc hai bản Prompt đã thiết kế
 
-1. **Bản 1 — Master Prompt (Xây dựng toàn bộ bài A06)**:
-   - Thiết lập vai trò đa chuyên gia (Python/Data/Data Quality/Architect/QA) + nguyên tắc kỹ thuật (determinism, tách biệt nghiệp vụ & I/O, truy vết dữ liệu, kiểm thử tự động, không rò rỉ thông tin cá nhân).
+Toàn văn đầy đủ của cả hai bản Prompt được đóng gói công khai trong thư mục `prompts/` để người đánh giá kỹ thuật trực tiếp xem xét:
+
+1. **Bản 1 — Master Prompt ([../prompts/01_master_builder_prompt.md](../prompts/01_master_builder_prompt.md))**:
+   - Thiết lập vai trò đa chuyên gia (Python/Data/Data Quality/Architect/QA) + nguyên tắc kỹ thuật (determinism, tách biệt nghiệp vụ & I/O, truy vết dữ liệu, kiểm thử tự động, không rò rỉ thông tin cá nhân — phần ngữ cảnh CV đã được ẩn danh có chú thích khi đóng gói công khai).
    - Chỉ định kiểm kê file nguồn và đối chiếu `DE_BAI.md` với `DE_BAI.docx` trước khi lập trình.
    - Đặc tả chi tiết quy trình theo giai đoạn cho Bài 1 (ưu tiên loại 5 cấp, giữ `0`, đánh số dòng vật lý CSV, đối soát `report.txt`), Bài 2 (V1 phép toán nguyên, strict int loại trừ `bool`, batch isolation), Bài 3 (V2 tách `eligible` và `subtotal`, hồi quy `eligible = subtotal`).
    - Yêu cầu bộ kiểm thử độc lập, đối soát chéo không dùng hàm production, tài liệu kỹ thuật đầy đủ và đóng gói ZIP.
-2. **Bản 2 — Prompt kiểm toán độc lập & kiểm thử phá hoại (QA Audit Prompt)**:
+2. **Bản 2 — Prompt kiểm toán độc lập & kiểm thử phá hoại ([../prompts/02_independent_qa_prompt.md](../prompts/02_independent_qa_prompt.md))**:
    - Tách riêng vai trò *QA Engineer & Senior Python Code Reviewer độc lập* với giả định Zero-Trust đối với toàn bộ code, test và README có sẵn.
    - Kiểm chứng 7 bất biến dữ liệu Bài 1 từ đầu bằng phương pháp độc lập.
    - Danh mục kiểm thử phá hoại có hệ thống cho V1 & V2 (ngưỡng, làm tròn, boolean, float, `NaN`, schema, batch isolation, hồi quy).
    - Checklist đánh giá ngược chất lượng bộ test (tìm weak assertions, thiếu biên, oracle coupling).
    - Quy trình sửa lỗi tối thiểu, bổ sung regression test, chạy lại toàn bộ test và xuất báo cáo phân cấp (`CRITICAL / HIGH / MEDIUM / LOW / PASS`) tại `docs/QA_REPORT.md`.
+
+Xem tổng hợp phân tích Prompt Playbook tại [../prompts/README.md](../prompts/README.md).
 
 ---
 

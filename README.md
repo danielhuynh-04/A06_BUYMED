@@ -1,5 +1,9 @@
 # Bài Thực Hành Kỹ Thuật Buymed — Đề A06
 
+> **Điểm nhấn kỹ thuật (Applied AI Engineering & Agentic Workflow)**: Dự án được phát triển theo kiến trúc **2-Phase Maker–Checker AI Agent Workflow** (Builder Agent + Independent Adversarial QA Agent). Toàn văn cả 2 bản Master Prompt (đã ẩn danh thông tin cá nhân theo quy định đề bài) cùng phân tích kỹ thuật Prompt Engineering được đóng gói công khai tại [prompts/](prompts/README.md):
+> - **Prompt 1 (Master Builder Prompt)**: [prompts/01_master_builder_prompt.md](prompts/01_master_builder_prompt.md)
+> - **Prompt 2 (Independent Adversarial QA Prompt)**: [prompts/02_independent_qa_prompt.md](prompts/02_independent_qa_prompt.md)
+
 ## 1. Giới thiệu dự án
 
 Dự án giải quyết trọn vẹn 3 bài toán trong đề thực hành **A06** bằng Python chuẩn (standard library cho runtime, `pytest` cho kiểm thử tự động), ưu tiên tính **xác định (deterministic)**, **khả năng tái lập (reproducible)**, **kiểm tra đầu vào nghiêm ngặt** và **tách biệt nghiệp vụ thuần túy khỏi I/O**:
@@ -56,6 +60,10 @@ A06_BUYMED/
 |   |-- AI_USAGE.md
 |   |-- RUN_RESULTS.md
 |   |-- QA_REPORT.md
+|-- prompts/
+|   |-- README.md
+|   |-- 01_master_builder_prompt.md
+|   |-- 02_independent_qa_prompt.md
 ```
 
 **Nguyên tắc kiến trúc**:
@@ -271,5 +279,9 @@ Ngoài mã nguồn Python xác định (deterministic) và bộ kiểm thử t�
   - Bắt buộc đối soát lại Bài 1 từ raw CSV không import code sản xuất, tấn công biên phá hoại V1/V2, và đánh giá ngược chất lượng bộ test (tìm *weak assertions* và *oracle coupling*).
 - **Hiệu quả kiểm chứng thực tế**: Nhờ vòng kiểm toán Pha 2, workflow đã tự phát hiện và sửa **2 lỗi `MEDIUM`** (`ValueError` sập batch khi JSON chứa số nguyên `> 4,300` chữ số và lỗi phát sinh `NaN`/`Infinity` vi phạm RFC 8259) cùng **4 điểm yếu `LOW`** trong bộ test, nâng độ phủ kiểm thử lên **87/87 tests PASS**.
 
-Chi tiết kiến trúc workflow, các kỹ thuật prompt và báo cáo kiểm toán xem tại [docs/AI_USAGE.md](docs/AI_USAGE.md) và [docs/QA_REPORT.md](docs/QA_REPORT.md).
+Chi tiết kiến trúc workflow, toàn văn 2 bản Master Prompt và báo cáo kiểm toán xem tại:
+- [prompts/README.md](prompts/README.md) — Kiến trúc Prompt Engineering & Agentic Workflow
+- [prompts/01_master_builder_prompt.md](prompts/01_master_builder_prompt.md) — Toàn văn Prompt 1 (Master Builder)
+- [prompts/02_independent_qa_prompt.md](prompts/02_independent_qa_prompt.md) — Toàn văn Prompt 2 (Independent QA Audit)
+- [docs/AI_USAGE.md](docs/AI_USAGE.md) & [docs/QA_REPORT.md](docs/QA_REPORT.md) — Phân tích chi tiết và kết quả kiểm toán
 
