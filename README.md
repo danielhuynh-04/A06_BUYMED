@@ -7,6 +7,7 @@ Dự án giải quyết trọn vẹn 3 bài toán trong đề thực hành **A06
 - **Bài 1 (`src/clean_orders.py`)**: Làm sạch, chuẩn hóa tiền tệ (`VND`, `USD`), loại bản ghi lỗi theo đúng thứ tự ưu tiên từ `inputs/orders.csv`, xuất `outputs/clean.csv`, `outputs/excluded.csv`, `outputs/summary.json`, đồng thời đối soát và chỉ ra sai sót trong báo cáo nháp `inputs/report.txt`.
 - **Bài 2 (`src/discount_v1.py`)**: Chương trình tính thanh toán **V1** theo mảng JSON (đọc từ file hoặc `stdin`), sử dụng hoàn toàn phép toán số nguyên, kiểm tra kiểu dữ liệu nghiêm ngặt và cô lập lỗi từng phần tử.
 - **Bài 3 (`src/discount_v2.py`)**: Chương trình tính thanh toán **V2** mở rộng thêm trường `eligible` cho logic giảm giá, vẫn giữ nguyên logic miễn phí vận chuyển và tổng thanh toán theo `subtotal`, kèm bộ kiểm thử hồi quy bảo đảm tương thích 100% với V1 khi `eligible == subtotal`.
+- **AI Agent Workflow & Kiểm toán QA ([docs/AI_USAGE.md](docs/AI_USAGE.md), [docs/QA_REPORT.md](docs/QA_REPORT.md))**: Áp dụng kiến trúc **2-Phase Maker–Checker AI Agent Workflow** (Builder Agent + Independent Adversarial QA Agent) cùng kỹ thuật Prompt Engineering có ràng buộc chống ảo giác và kiểm thử phá hoại độc lập (chi tiết tại Mục 15).
 
 ---
 
@@ -255,4 +256,20 @@ Trong `tests/test_clean_orders.py::test_independent_reconciliation_on_actual_dat
 - **Kiểm thử tự động (`python -m pytest -v`)**: **87 passed** (`0 failed`, `0 skipped`).
 
 Xem log đối chiếu đầy đủ tại [docs/RUN_RESULTS.md](docs/RUN_RESULTS.md) và báo cáo kiểm toán QA độc lập tại [docs/QA_REPORT.md](docs/QA_REPORT.md).
+
+---
+
+## 15. Điểm nhấn Kỹ thuật: Prompt Engineering & AI Agent Workflow Design
+
+Ngoài mã nguồn Python xác định (deterministic) và bộ kiểm thử tự động, dự án này áp dụng có chủ đích quy trình **2-Phase Maker–Checker AI Agent Workflow** cho bài toán kỹ thuật:
+
+- **Phase 1 — Builder & Architect Agent (Master Prompt)**:
+  - Áp dụng **Multi-Role Persona Decomposition** (Python Engineer, Data Engineer, Data Quality Engineer, Software Architect, QA Engineer) kết hợp **Stage-Gated Execution** (kiểm kê dữ liệu -> lập *Requirement Traceability Matrix* -> cài đặt -> kiểm thử -> tài liệu).
+  - Ràng buộc cứng **Source-of-Truth Grounding** (đối chiếu `DE_BAI.md` và `DE_BAI.docx`, không tin mặc định `report.txt`/`starter.py`), **Deterministic Domain Boundary** (không đưa AI/ML vào logic tính tiền, dùng số nguyên thay số thực) và **PII Sanitization** (không đưa thông tin cá nhân/CV vào repo nộp bài).
+- **Phase 2 — Independent Adversarial QA Agent (Audit Prompt)**:
+  - Tách riêng tác nhân kiểm toán độc lập theo nguyên tắc **Zero-Trust** (không tin mặc định code, README hay bộ test của Pha 1).
+  - Bắt buộc đối soát lại Bài 1 từ raw CSV không import code sản xuất, tấn công biên phá hoại V1/V2, và đánh giá ngược chất lượng bộ test (tìm *weak assertions* và *oracle coupling*).
+- **Hiệu quả kiểm chứng thực tế**: Nhờ vòng kiểm toán Pha 2, workflow đã tự phát hiện và sửa **2 lỗi `MEDIUM`** (`ValueError` sập batch khi JSON chứa số nguyên `> 4,300` chữ số và lỗi phát sinh `NaN`/`Infinity` vi phạm RFC 8259) cùng **4 điểm yếu `LOW`** trong bộ test, nâng độ phủ kiểm thử lên **87/87 tests PASS**.
+
+Chi tiết kiến trúc workflow, các kỹ thuật prompt và báo cáo kiểm toán xem tại [docs/AI_USAGE.md](docs/AI_USAGE.md) và [docs/QA_REPORT.md](docs/QA_REPORT.md).
 

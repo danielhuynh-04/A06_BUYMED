@@ -1,114 +1,104 @@
-# Báo cáo Sử dụng AI & Kiến trúc Prompt Engineering (AI Usage & Agent Workflow)
+# Báo cáo Sử dụng AI, Kỹ thuật Prompt Engineering & Thiết kế AI Agent Workflow
 
-Tài liệu này trình bày trung thực cách ứng viên điều phối **AI Agent** và áp dụng các kỹ thuật **Prompt Engineering** có hệ thống để thiết kế, xây dựng, kiểm toán và xác minh bài thực hành A06 — đồng thời giữ nguyên ranh giới giữa tự động hóa bằng AI và kiểm chứng thực tế.
+Tài liệu này trình bày trung thực cách ứng viên thiết kế **quy trình làm việc đa tác nhân (AI Agent Workflow Design)**, áp dụng các kỹ thuật **Prompt Engineering** có kiểm soát và thực hiện kiểm chứng thực tế trong bài thực hành **A06**.
+
+> **Lưu ý tuân thủ bảo mật**: Theo yêu cầu của đề bài (*không đưa thông tin cá nhân, thông tin bí mật hoặc thông tin đăng nhập vào bài làm*), phần trích lược prompt dưới đây chỉ giữ lại cấu trúc kỹ thuật và các ràng buộc thiết kế, đã lược bỏ mọi thông tin định danh cá nhân.
 
 ---
 
-## 1. Kiến trúc điều phối AI Agent theo mô hình Hai Pha (Maker–Checker / Builder–Auditor)
+## 1. Kiến trúc AI Agent Workflow Design (Mô hình 2 Pha Maker–Checker)
 
-Thay vì dùng AI theo kiểu hỏi–đáp một lần (one-shot code generation) dễ sinh lỗi ngầm hoặc test thiên vị, bài làm được điều khiển theo **pipeline 2 vai trò đối lập (Adversarial Two-Agent Workflow)**:
+Thay vì dùng một prompt đơn lẻ kiểu *"giải giúp tôi bài này"*, bài làm được thiết kế theo **Agentic Workflow 2 pha tách biệt vai trò (Separation of Duties / Adversarial Maker–Checker)**:
 
 ```text
-[Nguồn đề bài: DE_BAI.md / DE_BAI.docx / dữ liệu thô]
-                        │
-                        ▼
-  ┌──────────────────────────────────────────────┐
-  │ PHA 1 — BUILDER AGENT (Master Prompt)        │
-  │ • Phân tích đa nguồn & lập Ma trận RTM       │
-  │ • Triển khai module hóa & tách I/O           │
-  │ • Tự sinh test biên, test hồi quy V1 vs V2   │
-  │ • Tạo tài liệu & gói nộp ban đầu (74 tests)  │
-  └──────────────────────┬───────────────────────┘
-                         │  (Artifact handoff)
-                         ▼
-  ┌──────────────────────────────────────────────┐
-  │ PHA 2 — ADVERSARIAL QA AUDITOR AGENT         │
-  │ • Zero-Trust Review (không tin code/README)  │
-  │ • Đối soát độc lập không import code chính   │
-  │ • Kiểm thử phá hoại (fuzzing biên dị thường) │
-  │ • Phân loại lỗi: CRITICAL/HIGH/MEDIUM/LOW    │
-  └──────────────────────┬───────────────────────┘
-                         │  (Phát hiện 2 MEDIUM + 4 LOW)
-                         ▼
-  ┌──────────────────────────────────────────────┐
-  │ VÒNG SỬA LỖI TỐI THIỂU & XÁC MINH LẠI        │
-  │ • Vá surgical tại pricing_core.py            │
-  │ • Thêm regression tests (74 -> 87 PASSED)    │
-  │ • Xuất docs/QA_REPORT.md & đóng gói lại ZIP  │
-  └──────────────────────────────────────────────┘
++-----------------------------------------------------------------------+
+|  PHASE 1: BUILDER & ARCHITECT AGENT (Master Engineering Prompt)       |
+|  - Multi-Role: Senior Python, Data Eng, Data Quality, Architect, QA   |
+|  - Stage-Gated Flow: Inventory -> RTM & Edge Cases -> Code -> Tests   |
+|  - Output ban đầu: src/, tests/ (74 passed), outputs/, docs/          |
++-----------------------------------+-----------------------------------+
+                                    |
+                                    v
++-----------------------------------------------------------------------+
+|  PHASE 2: INDEPENDENT ADVERSARIAL QA AGENT (Critic / Audit Prompt)    |
+|  - Zero-Trust Context: Không tin mặc định code/README/test của Pha 1  |
+|  - Independent Oracle: Tự tính lại Bài 1 từ raw CSV không import src/ |
+|  - Destructive Probing: >4300-digit ints, NaN/Inf JSON, type coercion |
+|  - Test Quality Audit: Tìm weak assertions & oracle coupling          |
++-----------------------------------+-----------------------------------+
+                                    |
+                                    v
++-----------------------------------------------------------------------+
+|  MINIMAL-DIFF FIXES + REGRESSION LOOP + HUMAN REVIEW & DELIVERY       |
+|  - Sửa 2 lỗi MEDIUM + 4 điểm yếu LOW -> 87/87 tests PASS              |
+|  - Đối chiếu SHA-256 file gốc, đóng gói ZIP sạch & đẩy GitHub repo    |
++-----------------------------------------------------------------------+
 ```
 
----
+### Tại sao thiết kế Workflow 2 pha này mang lại giá trị kỹ thuật cao?
 
-## 2. Chi tiết các kỹ thuật Prompt Engineering đã áp dụng
-
-### 2.1. Multi-Role Framing & Separation of Concerns
-- **Pha 1 (Builder)** được gán đồng thời nhiều góc nhìn chuyên môn (*Python Engineer, Data Engineer, Data Quality Engineer, Software Architect, QA Engineer*), ép AI cân bằng giữa cấu trúc module sạch (`pricing_core.py` tách khỏi `clean_orders.py`, `discount_v1.py`, `discount_v2.py`), tính tái lập và kiểm soát chất lượng dữ liệu.
-- **Pha 2 (Auditor)** được tách vai trò hoàn toàn thành *Independent QA Engineer & Senior Code Reviewer* với chỉ thị rõ: *"Bạn không phải người viết phiên bản code ban đầu. Không tin tưởng mặc định vào code, README, kết quả test hoặc lời giải thích của người phát triển."* Kỹ thuật **Persona Isolation** này triệt tiêu thiên kiến tự xác nhận (confirmation bias) thường gặp khi cùng một prompt vừa viết code vừa viết test.
-
-### 2.2. Staged Execution Gating & Requirement Traceability (Chain-of-Workflow)
-- **Khóa trình tự thực thi**: Prompt Pha 1 bắt buộc Agent đi qua các cổng tuần tự (*Kiểm kê file & đối chiếu `.md` với `.docx` -> Lập bảng truy vết yêu cầu RTM -> Bài 1 -> V1 -> V2 -> Kiểm thử -> Tài liệu*) và gắn điều kiện chặn: *"Không bắt đầu lập trình trước khi hiểu các quy tắc nghiệp vụ"*.
-- **Định hướng kỹ thuật qua bối cảnh năng lực (Context Conditioning) kèm lọc bảo mật**: Cung cấp nguyên tắc thiết kế chuẩn công nghiệp (determinism, idempotency, separation of business logic & I/O, no over-engineering), đồng thời đặt ràng buộc cứng **tuyệt đối không rò rỉ thông tin cá nhân, CV hay thông tin đăng nhập** vào mã nguồn hoặc tài liệu nộp bài.
-
-### 2.3. Specification Disambiguation & Edge-Case Pinning
-Thay vì mô tả yêu cầu mơ hồ, các prompt khóa chặt các bẫy kỹ thuật đặc thù:
-- **Bẫy kiểu dữ liệu Python**: Chỉ rõ `bool` là lớp con của `int` (`isinstance(True, int) == True`), ép dùng kiểm tra nghiêm ngặt và từ chối `float`, chuỗi, `null`.
-- **Bẫy làm tròn số thực & tiền tệ**: Cấm dùng số thực gây sai số biểu diễn, ép phép toán nguyên `(base * 9) // 100` và `amount * 24600`.
-- **Bẫy truthiness với giá trị `0`**: Ràng buộc giữ đơn hàng `amount = 0` và khách hàng có doanh thu hợp lệ `0` trong `revenue_by_customer`.
-- **Bẫy thứ tự ưu tiên & trạng thái trùng**: Khóa chặt 5 mã lý do theo đúng thứ tự `DUPLICATE -> STATUS -> MISSING_AMOUNT -> NEGATIVE_AMOUNT -> CURRENCY`, đánh dấu `order_id` đã gặp ngay cả khi dòng đầu bị loại (như trường hợp `O012` ở dòng 31 và 37).
-- **Xử lý điểm chưa đặc tả (Unspecified Behavior Guardrail)**: Cấm tự ý chế mã lý do mới hoặc âm thầm ép kiểu dữ liệu bất thường; yêu cầu ném lỗi tường minh và ghi nhận vào `DESIGN_NOTES.md`.
-
-### 2.4. Negative Constraints & Anti-Hallucination Guardrails
-Các luật phủ định được dùng làm hàng rào chống ảo giác (hallucination) và lối tắt sai:
-- *"Không tự ý đưa mô hình AI/ML vào chương trình tính tiền."* (Tránh over-engineering bằng LLM cho nghiệp vụ xác định).
-- *"Không mặc định rằng `report.txt` hoặc `starter.py` đã đúng."* (Chống neo nhận thức theo dữ liệu/code mẫu cố tình sai).
-- *"Không được tạo expected result bằng cách gọi chính hàm production đang kiểm thử."* (Anti-Tautology Testing).
-- *"Không được tuyên bố test thành công nếu chưa thực sự chạy; phải phân biệt rõ kết quả đã xác minh và giả định chưa xác minh."* (Evidence-based Reporting).
-- *"Không sửa trực tiếp các file đầu vào gốc."* (Data Immutability).
-
-### 2.5. Adversarial / Destructive Prompting & Severity Triage
-Prompt Pha 2 liệt kê có chủ đích danh mục tấn công biên (*số nguyên quá lớn, JSON đầu ra sai chuẩn, `NaN`, `bool`, `eligible` vs `subtotal` tại ngưỡng `1,080,000`, assertion yếu, test phụ thuộc production code*) và yêu cầu chấm điểm theo thang **`CRITICAL / HIGH / MEDIUM / LOW / PASS`**.
-
-**Hiệu quả thực tế đo được của vòng kiểm toán Pha 2**:
-- Phát hiện **2 lỗi `MEDIUM`** mà Pha 1 đã bỏ sót:
-  1. `json.loads()` trong `src/pricing_core.py` chưa giới hạn/xử lý token số nguyên > 4,300 chữ số (giới hạn `sys.get_int_max_str_digits` của Python 3.10+), gây sập cả batch kèm raw traceback khi một phần tử chứa số quá dài.
-  2. `json.dumps()` chưa bật `allow_nan=False` và `make_error_result()` chưa lọc `float('nan')`/`float('inf')` trong `id`, dẫn đến đầu ra `{"id": NaN, ...}` vi phạm chuẩn JSON RFC 8259.
-- Phát hiện **4 lỗi `LOW`** ở bộ kiểm thử: test đối soát còn import hằng số `USD_TO_VND_RATE` từ module sản xuất; test CLI Bài 1 chỉ kiểm tra `.exists()` thay vì kiểm tra nội dung; thiếu test giao thoa `subtotal = 1,080,000` với `eligible = 520,000 / 520,001` và thiếu test `subtotal` sai kiểu đi kèm `eligible` nguyên trong V2.
-- Sau khi vá tối thiểu và bổ sung regression tests, số test tự động tăng từ **74 lên 87 test cases (87/87 PASSED)**.
+Một lỗi phổ biến khi dùng LLM sinh code là **confirmation bias** (tác nhân vừa viết code vừa viết test thường kiểm tra đúng những gì mình giả định và bỏ sót các trường hợp biên dị thường). Việc tách **Phase 2 (Independent Adversarial QA Agent)** ép hệ thống chuyển sang trạng thái *Zero-Trust*, chủ động phá hoại sản phẩm của chính Phase 1 và đo lường chất lượng bộ test thay vì chỉ đếm số lượng test pass.
 
 ---
 
-## 3. Phạm vi sử dụng AI trong từng sản phẩm
+## 2. Các kỹ thuật Prompt Engineering cấp độ cao đã áp dụng
 
-1. **Phân tích yêu cầu & rà soát trường hợp biên**:
-   - Hệ thống hóa các quy tắc nghiệp vụ từ `DE_BAI.md` và `DE_BAI.docx`, đối chiếu với `starter.py` và `report.txt`.
-   - Xác định thứ tự ưu tiên loại bản ghi trong Bài 1, các ngưỡng biên (`520,000`, `1,080,000`, trần `95,000`) và các trường hợp chưa đặc tả rõ.
-2. **Đề xuất cấu trúc module & sinh mã nguồn**:
-   - Tổ chức mã nguồn tách biệt nghiệp vụ thuần túy và I/O (`src/clean_orders.py`, `src/pricing_core.py`, `src/discount_v1.py`, `src/discount_v2.py`).
-   - Áp dụng phép toán số nguyên và kiểm tra kiểu nghiêm ngặt loại trừ `bool`.
-3. **Thiết kế bộ kiểm thử tự động & kiểm toán độc lập**:
-   - Xây dựng 87 test cases bằng `pytest` (`tests/test_clean_orders.py`, `tests/test_discount_v1.py`, `tests/test_discount_v2.py`).
-   - Kiểm thử hồi quy V2 vs V1 (`eligible == subtotal`) trên toàn bộ điểm biên và 200 giao dịch ngẫu nhiên seed cố định (`202606`), đối chiếu độc lập không import hàm production.
-4. **Soạn thảo tài liệu kỹ thuật**:
-   - Tổng hợp `README.md`, `docs/DESIGN_NOTES.md`, `docs/RUN_RESULTS.md`, `docs/QA_REPORT.md` và tài liệu này.
+| Kỹ thuật Prompt Engineering | Cách áp dụng trong A06 | Tác dụng thực tế |
+| --- | --- | --- |
+| **Multi-Role Persona Decomposition** | Pha 1 gán tổ hợp 5 vai trò kỹ thuật bổ trợ; Pha 2 tách riêng vai trò *Independent QA Engineer & Code Reviewer* đối lập. | Ngăn tư duy cục bộ, bao phủ cả kiến trúc module, chất lượng dữ liệu, đối soát nghiệp vụ và kiểm thử phá hoại. |
+| **Source-of-Truth Grounding & Zero-Trust Inputs** | Khẳng định `DE_BAI.md` / `DE_BAI.docx` là nguồn chuẩn duy nhất; cảnh báo `report.txt` và `starter.py` có lỗi; cấm sửa file đầu vào gốc. | Ngăn LLM sao chép logic sai từ `starter.py` (`>= 500000`, `float * 0.9`) hoặc tin số liệu thô `21,830,152` từ `report.txt`. |
+| **Anti-Hallucination & Truthfulness Guardrails** | Cấm tự bịa mã lý do ngoài 5 giá trị quy định; cấm tạo expected result bằng hàm production; cấm tuyên bố test PASS nếu chưa chạy thực tế; yêu cầu phân biệt rõ kết quả đã xác minh và giả định. | Ép AI xử lý tường minh các trường hợp chưa đặc tả (`ValueError` thay vì im lặng ép kiểu) và báo cáo trung thực mọi kết quả kiểm thử. |
+| **Domain-Appropriate AI Boundary** | Quy định rõ: *"Không tự ý đưa mô hình AI/ML vào chương trình tính tiền; phép tính nghiệp vụ phải xác định (deterministic)"*. | Thể hiện tư duy **Applied AI Engineering** thực tế: biết khi nào **không** nên dùng AI/ML và dùng phép toán số nguyên xác định thay cho logic xác suất. |
+| **Stage-Gated Execution & RTM** | Ép thực hiện tuần tự 4 giai đoạn: phân tích & lập *Requirement Traceability Matrix* -> Bài 1 -> V1 -> V2 -> kiểm thử & đối soát -> tài liệu. | Giúp kiến trúc code tách bạch (`clean_orders.py`, `pricing_core.py`, `discount_v1.py`, `discount_v2.py`) và dễ giải thích khi phỏng vấn. |
+| **Adversarial & Invariant-Driven Auditing (Pha 2)** | Yêu cầu viết lại đối soát Bài 1 từ raw CSV không import code chính, kiểm chứng 7 bất biến toán học, tấn công biên kiểu dữ liệu/JSON chuẩn RFC 8259, và đánh giá ngược độ mạnh của test. | Phát hiện được lỗi thực sự mà Phase 1 đã bỏ qua (chi tiết ở Mục 3). |
+| **Minimal-Diff Fix & Regression Discipline** | Bắt buộc mô tả lỗi, chỉ rõ file/dòng, sửa tối thiểu, thêm regression test riêng và chạy lại toàn bộ suite trước khi kết luận `PASS`. | Đảm bảo sửa lỗi có kiểm soát, không làm hỏng hành vi cũ của V1/V2. |
 
 ---
 
-## 4. Những kiểm tra và xác minh thực tế đã thực hiện
+## 3. Hiệu quả định lượng thực tế từ Workflow 2 Pha
 
-Trong môi trường thực thi tại workspace, toàn bộ các hạng mục sau đã được chạy trực tiếp bằng lệnh thực:
+Nhờ chạy **Phase 2 (Independent Adversarial QA Agent)** sau khi Phase 1 hoàn thành (`74/74` tests pass), quy trình đã phát hiện và khắc phục triệt để trước khi bàn giao:
 
-- **Kiểm tra dữ liệu đầu vào**: Kiểm tra trực tiếp 51 dòng của `orders.csv`, đối chiếu nội dung `DE_BAI.md` với XML bên trong `DE_BAI.docx`, tính toán lại tổng thô `21,830,152 VND` của `report.txt` và lập cầu nối đối soát chi tiết tới từng đồng về `9,849,600 VND`.
-- **Thực thi chương trình thực tế**:
-  - Chạy `python src/clean_orders.py` tạo `outputs/clean.csv`, `outputs/excluded.csv`, `outputs/summary.json`.
-  - Chạy `python src/discount_v1.py` và `python src/discount_v2.py` ở cả chế độ đọc file, đọc `stdin` (kể cả UTF-8 BOM) và payload phá hoại (`NaN`, số nguyên 5,000 chữ số).
-- **Chạy bộ kiểm thử tự động**: Chạy `python -m pytest -v` với kết quả **87/87 test cases PASSED** và xác minh chạy lại trực tiếp trên gói `A06_BUYMED_SUBMISSION.zip` sau khi giải nén vào thư mục tạm.
-- **Đối soát độc lập và toàn vẹn file gốc**:
-  - Đối chiếu SHA-256 của cả 7 file đầu vào gốc (`DE_BAI.docx`, `DE_BAI.md`, `orders.csv`, `report.txt`, `sample_v1.json`, `sample_v2.json`, `starter.py`) để xác nhận không chỉnh sửa dữ liệu gốc.
-  - Kiểm tra độc lập 7 bất biến dữ liệu Bài 1 (`20 clean + 30 excluded = 50`, không trùng `order_id` trong `clean.csv`, tổng `clean.csv` và `revenue_by_customer` cùng khớp `9,849,600 VND`).
+- **2 lỗi mức `MEDIUM`** trong `src/pricing_core.py`:
+  1. **Sập batch khi gặp số nguyên khổng lồ (`> 4,300` chữ số)**: `json.loads` mặc định trên Python 3.10+ ném `ValueError` vượt giới hạn `sys.get_int_max_str_digits()`, làm dừng toàn bộ batch thay vì cô lập thành `INVALID_INPUT`. Đã khắc phục bằng `_safe_parse_json_int` (`parse_int`) và bắt `(json.JSONDecodeError, ValueError)`.
+  2. **Xuất JSON sai chuẩn RFC 8259 (`NaN` / `Infinity`)**: Khi `id` chứa giá trị phi hữu hạn, `json.dumps` mặc định (`allow_nan=True`) sinh ra `{"id": NaN, ...}`. Đã khắc phục bằng `_sanitize_json_value` và ép `allow_nan=False`.
+- **4 điểm yếu mức `LOW`** trong bộ test & tài liệu:
+  1. Gỡ import hằng số sản xuất `USD_TO_VND_RATE` khỏi test đối soát độc lập `tests/test_clean_orders.py` (thay bằng hằng số tham chiếu độc lập `24600`).
+  2. Nâng cấp assertion của `test_clean_orders_cli_execution` từ chỉ kiểm tra tồn tại file sang đối chiếu chính xác nội dung 3 file output.
+  3. Bổ sung test giao thoa biên V2 (`subtotal = 1,080,000` với `eligible = 520,000 / 520,001`), test `subtotal` sai kiểu đi kèm `eligible` nguyên, và test cô lập lỗi batch cho V2.
+  4. Đồng bộ số liệu test từ `74` lên **87/87 test cases PASS** trên toàn bộ tài liệu.
+
+Chi tiết đầy đủ xem tại [QA_REPORT.md](QA_REPORT.md).
 
 ---
 
-## 5. Trách nhiệm rà soát trước khi nộp bài
+## 4. Cấu trúc hai bản Prompt thiết kế & sử dụng (Sanitized Reference)
 
-Toàn bộ mã nguồn, kết quả đối soát và tài liệu được sinh ra với sự hỗ trợ của AI Agent đã được kiểm chứng thực thi tự động ghi lại trong `docs/RUN_RESULTS.md` và `docs/QA_REPORT.md`. Trước buổi trao đổi kỹ thuật, ứng viên chịu trách nhiệm trực tiếp đọc lại toàn bộ mã nguồn trong `src/`, các phân tích trong `docs/DESIGN_NOTES.md`, và tự thực thi lại các lệnh trong `README.md` để giải thích độc lập mọi quyết định thiết kế.
+1. **Bản 1 — Master Prompt (Xây dựng toàn bộ bài A06)**:
+   - Thiết lập vai trò đa chuyên gia (Python/Data/Data Quality/Architect/QA) + nguyên tắc kỹ thuật (determinism, tách biệt nghiệp vụ & I/O, truy vết dữ liệu, kiểm thử tự động, không rò rỉ thông tin cá nhân).
+   - Chỉ định kiểm kê file nguồn và đối chiếu `DE_BAI.md` với `DE_BAI.docx` trước khi lập trình.
+   - Đặc tả chi tiết quy trình theo giai đoạn cho Bài 1 (ưu tiên loại 5 cấp, giữ `0`, đánh số dòng vật lý CSV, đối soát `report.txt`), Bài 2 (V1 phép toán nguyên, strict int loại trừ `bool`, batch isolation), Bài 3 (V2 tách `eligible` và `subtotal`, hồi quy `eligible = subtotal`).
+   - Yêu cầu bộ kiểm thử độc lập, đối soát chéo không dùng hàm production, tài liệu kỹ thuật đầy đủ và đóng gói ZIP.
+2. **Bản 2 — Prompt kiểm toán độc lập & kiểm thử phá hoại (QA Audit Prompt)**:
+   - Tách riêng vai trò *QA Engineer & Senior Python Code Reviewer độc lập* với giả định Zero-Trust đối với toàn bộ code, test và README có sẵn.
+   - Kiểm chứng 7 bất biến dữ liệu Bài 1 từ đầu bằng phương pháp độc lập.
+   - Danh mục kiểm thử phá hoại có hệ thống cho V1 & V2 (ngưỡng, làm tròn, boolean, float, `NaN`, schema, batch isolation, hồi quy).
+   - Checklist đánh giá ngược chất lượng bộ test (tìm weak assertions, thiếu biên, oracle coupling).
+   - Quy trình sửa lỗi tối thiểu, bổ sung regression test, chạy lại toàn bộ test và xuất báo cáo phân cấp (`CRITICAL / HIGH / MEDIUM / LOW / PASS`) tại `docs/QA_REPORT.md`.
+
+---
+
+## 5. Các bước thực thi & xác minh thực tế trong workspace
+
+Toàn bộ các hạng mục sau đã được chạy và xác nhận bằng kết quả thực thi trực tiếp (chi tiết tại [RUN_RESULTS.md](RUN_RESULTS.md)):
+
+- **Kiểm tra dữ liệu nguồn**: Kiểm tra đủ 51 dòng vật lý của `orders.csv`, đối chiếu `DE_BAI.md` với XML trong `DE_BAI.docx`, lập cầu nối toán học từ `21,830,152` về `9,849,600 VND`.
+- **Thực thi chương trình thực tế**: Chạy `src/clean_orders.py`, `src/discount_v1.py`, `src/discount_v2.py` (cả chế độ file, `stdin` và `-o`) tạo đủ các file trong `outputs/`.
+- **Kiểm thử tự động & phá hoại**: Chạy `python -m pytest -v` đạt **87/87 test cases PASSED** (`0 failed`, `0 skipped`), kiểm chứng lại trong thư mục giải nén độc lập từ `A06_BUYMED_SUBMISSION.zip`.
+- **Bảo toàn file đầu vào gốc**: Đối chiếu SHA-256 của 7 file gốc tại thư mục ngoài xác nhận không bị thay đổi.
+
+---
+
+## 6. Trách nhiệm rà soát độc lập
+
+Mọi mã nguồn, kết quả đối soát và tài liệu được hỗ trợ bởi AI Agent đều đi kèm bằng chứng chạy lệnh thực tế. Trước buổi trao đổi phỏng vấn kỹ thuật tại Buymed, ứng viên cần trực tiếp đọc lại toàn bộ `src/`, `tests/`, `docs/DESIGN_NOTES.md`, `docs/QA_REPORT.md` và tự chạy lại các lệnh trong `README.md` để nắm vững mọi quyết định thiết kế và giải thích độc lập.
