@@ -1,6 +1,6 @@
 # Bài Thực Hành Kỹ Thuật Buymed — Đề A06
 
-> **Điểm nhấn kỹ thuật (Applied AI Engineering & Agentic Workflow)**: Dự án được phát triển theo kiến trúc **2-Phase Maker–Checker AI Agent Workflow** (Builder Agent + Independent Adversarial QA Agent). Toàn văn cả 2 bản Master Prompt (đã ẩn danh thông tin cá nhân theo quy định đề bài) cùng phân tích kỹ thuật Prompt Engineering được đóng gói công khai tại [prompts/](prompts/README.md):
+> **Điểm nhấn kỹ thuật (Applied AI Engineering & Agentic Workflow)**: Dự án được phát triển theo kiến trúc **2-Phase Maker–Checker AI Agent Workflow** (Builder Agent + Independent Adversarial QA Agent). Toàn văn nguyên gốc (**raw, không chỉnh sửa**) cả 2 bản Master Prompt cùng phân tích kỹ thuật Prompt Engineering được đóng gói công khai tại [prompts/](prompts/README.md):
 > - **Prompt 1 (Master Builder Prompt)**: [prompts/01_master_builder_prompt.md](prompts/01_master_builder_prompt.md)
 > - **Prompt 2 (Independent Adversarial QA Prompt)**: [prompts/02_independent_qa_prompt.md](prompts/02_independent_qa_prompt.md)
 

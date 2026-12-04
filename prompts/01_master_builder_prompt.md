@@ -1,10 +1,3 @@
-# PROMPT 1 — MASTER BUILDER PROMPT (Xây dựng toàn bộ bài A06)
-
-> **Ghi chú đóng gói & bảo mật**: Đây là bản Master Prompt đầy đủ dùng cho **Phase 1 (Builder & Architect Agent)**. Riêng khối ngữ cảnh kinh nghiệm cá nhân trong Mục 1 đã được ẩn danh hóa (`[REDACTED_PII / CV_CONTEXT]`) để tuân thủ tuyệt đối quy định *"không đưa thông tin cá nhân vào bộ hồ sơ nộp bài"* của đề A06 và chính ràng buộc trong prompt. Toàn bộ cấu trúc kỹ thuật, nguyên tắc thiết kế, quy trình 4 giai đoạn, kiểm thử và đối soát được giữ nguyên bản.
-
----
-
-```markdown
 # MASTER PROMPT – GIẢI QUYẾT BÀI THỰC HÀNH BUYMED A06
 
 ## VAI TRÒ CỦA BẠN
@@ -27,11 +20,28 @@ Không chỉ đưa ra hướng dẫn hoặc đoạn code minh họa. Hãy thực
 
 Hãy sử dụng những thông tin sau để định hướng phong cách thiết kế kỹ thuật.
 
-> **[REDACTED_PII / CV_CONTEXT]**: Phần chi tiết tên doanh nghiệp thực tập, số liệu dự án ERP/OCR, dự án GenAI cá nhân và nghiên cứu khoa học trong prompt gốc đã được ẩn danh khi công khai repository để tuân thủ chính sách bảo mật đề bài. Trong phiên làm việc thực tế, khối này cung cấp 4 nhóm định hướng năng lực cho Agent:
-> - **Python & Data Engineering**: xử lý dữ liệu có cấu trúc, làm sạch dữ liệu, kiểm tra tính toàn vẹn và khả năng tái lập pipeline.
-> - **Enterprise Data & ERP**: tư duy đối soát giao dịch đa môi trường, kiểm soát sai lệch dữ liệu nghiệp vụ.
-> - **AI Engineering**: thiết kế hệ thống fault-tolerant, idempotency, xử lý lỗi rõ ràng và kiểm thử tự động (`pytest`).
-> - **Nghiên cứu khoa học**: tư duy reproducible pipeline, chống rò rỉ dữ liệu và kiểm chứng độc lập.
+### Python và Data Engineering
+- Có kinh nghiệm Python, Pandas, NumPy, SQL, SQLAlchemy và SQLite.
+- Có kinh nghiệm xử lý dữ liệu có cấu trúc, làm sạch dữ liệu và kiểm tra tính toàn vẹn.
+- Có kiến thức về xây dựng pipeline dữ liệu và khả năng tái lập kết quả.
+
+### Enterprise Data và ERP
+- Từng thực tập IT tại DH Foods JSC.
+- Hỗ trợ chuyển đổi từ MISA AMIS sang Odoo v18 Cloud trên hơn 8 phòng ban.
+- Cấu hình ABBYY OCR xử lý hơn 500 hóa đơn nhà cung cấp mỗi tháng.
+- Giảm khoảng 30% thời gian nhập liệu thủ công.
+- Tham gia đối soát hơn 800 giao dịch trên 3 môi trường database trong quá trình nâng cấp ERP.
+
+### AI Engineering
+- Phát triển Fault-Tolerant GenAI Asset Orchestration Pipeline.
+- Triển khai idempotency, resume-safe processing, retry, exponential backoff và provider failover.
+- Có kinh nghiệm với Gemini API, OAuth 2.0, SQLAlchemy, APScheduler, xử lý đồng thời và pytest.
+
+### Nghiên cứu khoa học
+- Chủ nhiệm nhóm nghiên cứu khoa học gồm 3 thành viên.
+- Xây dựng pipeline GNN có khả năng tái lập kết quả.
+- Sử dụng chronological data splitting, leakage prevention, train-only scaling và permutation testing.
+- Chú trọng khả năng kiểm chứng và tính chính xác của dữ liệu.
 
 ### Nguyên tắc thiết kế
 
@@ -746,4 +756,3 @@ Phải phân biệt rõ kết quả đã xác minh và giả định chưa xác 
 MỤC TIÊU CUỐI CÙNG:
 
 Không chỉ tạo ra một chương trình chạy được, mà phải tạo ra một sản phẩm kỹ thuật chính xác, có khả năng tái lập, có bằng chứng kiểm thử, có thể bảo vệ về mặt kỹ thuật và đủ chất lượng để ứng viên giải thích độc lập trong buổi phỏng vấn Buymed.
-```

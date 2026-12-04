@@ -2,7 +2,7 @@
 
 Tài liệu này trình bày trung thực cách ứng viên thiết kế **quy trình làm việc đa tác nhân (AI Agent Workflow Design)**, áp dụng các kỹ thuật **Prompt Engineering** có kiểm soát và thực hiện kiểm chứng thực tế trong bài thực hành **A06**.
 
-> **Lưu ý tuân thủ bảo mật**: Theo yêu cầu của đề bài (*không đưa thông tin cá nhân, thông tin bí mật hoặc thông tin đăng nhập vào bài làm*), phần trích lược prompt dưới đây chỉ giữ lại cấu trúc kỹ thuật và các ràng buộc thiết kế, đã lược bỏ mọi thông tin định danh cá nhân.
+> **Lưu ý về cấu trúc tài liệu**: Thư mục `prompts/` lưu giữ **toàn văn nguyên bản (raw, không chỉnh sửa hay xóa)** cả 2 bản Master Prompt theo yêu cầu minh bạch quy trình sử dụng AI của ứng viên; trong khi toàn bộ mã nguồn (`src/`), bộ test (`tests/`), dữ liệu đầu ra (`outputs/`) và tài liệu kỹ thuật (`README.md`, `docs/`) hoàn toàn chỉ xử lý dữ liệu giả lập của đề bài.
 
 ---
 
@@ -74,10 +74,10 @@ Chi tiết đầy đủ xem tại [QA_REPORT.md](QA_REPORT.md).
 
 ## 4. Toàn văn & cấu trúc hai bản Prompt đã thiết kế
 
-Toàn văn đầy đủ của cả hai bản Prompt được đóng gói công khai trong thư mục `prompts/` để người đánh giá kỹ thuật trực tiếp xem xét:
+Toàn văn nguyên bản đầy đủ (**raw**) của cả hai bản Prompt được đóng gói công khai trong thư mục `prompts/` để người đánh giá kỹ thuật trực tiếp xem xét:
 
 1. **Bản 1 — Master Prompt ([../prompts/01_master_builder_prompt.md](../prompts/01_master_builder_prompt.md))**:
-   - Thiết lập vai trò đa chuyên gia (Python/Data/Data Quality/Architect/QA) + nguyên tắc kỹ thuật (determinism, tách biệt nghiệp vụ & I/O, truy vết dữ liệu, kiểm thử tự động, không rò rỉ thông tin cá nhân — phần ngữ cảnh CV đã được ẩn danh có chú thích khi đóng gói công khai).
+   - Thiết lập vai trò đa chuyên gia (Python/Data/Data Quality/Architect/QA), bối cảnh định hướng kỹ thuật + nguyên tắc thiết kế (determinism, tách biệt nghiệp vụ & I/O, truy vết dữ liệu, kiểm thử tự động, không đưa AI/ML vào tính tiền).
    - Chỉ định kiểm kê file nguồn và đối chiếu `DE_BAI.md` với `DE_BAI.docx` trước khi lập trình.
    - Đặc tả chi tiết quy trình theo giai đoạn cho Bài 1 (ưu tiên loại 5 cấp, giữ `0`, đánh số dòng vật lý CSV, đối soát `report.txt`), Bài 2 (V1 phép toán nguyên, strict int loại trừ `bool`, batch isolation), Bài 3 (V2 tách `eligible` và `subtotal`, hồi quy `eligible = subtotal`).
    - Yêu cầu bộ kiểm thử độc lập, đối soát chéo không dùng hàm production, tài liệu kỹ thuật đầy đủ và đóng gói ZIP.

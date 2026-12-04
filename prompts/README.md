@@ -1,6 +1,6 @@
 # Prompt Engineering & AI Agent Workflow Playbook — Buymed A06
 
-Thư mục này đóng gói **toàn văn 2 bản Master Prompt** cùng kiến trúc điều phối **2-Phase Maker–Checker AI Agent Workflow** được thiết kế riêng cho bài thực hành **Applied AI Engineer (Intern) — Đề A06**.
+Thư mục này đóng gói **toàn văn nguyên gốc (raw, không chỉnh sửa hay lược bỏ)** 2 bản Master Prompt cùng kiến trúc điều phối **2-Phase Maker–Checker AI Agent Workflow** được thiết kế riêng cho bài thực hành **Applied AI Engineer (Intern) — Đề A06**.
 
 ## 1. Tại sao thiết kế theo mô hình 2-Phase Maker–Checker?
 
@@ -30,4 +30,5 @@ Giải pháp kiến trúc được áp dụng ở đây là **tách biệt trác
 3. **Stage-Gated Execution & Requirement Traceability Matrix (RTM)**: Buộc phân tích cấu trúc dữ liệu, encoding, trường hợp biên và điểm chưa đặc tả trước khi được phép viết dòng code đầu tiên.
 4. **Anti-Hallucination & Truthfulness Guardrails**: Cấm tự tạo mã lý do ngoài danh sách chuẩn, cấm tạo expected result từ hàm production, cấm báo test PASS nếu chưa thực thi thật, buộc phân biệt giữa dữ liệu đã xác minh và giả định.
 5. **Deterministic Domain Guardrail**: Chỉ rõ ranh giới kỹ thuật — không lạm dụng AI/ML vào phép tính thanh toán đòi hỏi độ chính xác tuyệt đối, dùng phép toán số nguyên thay thế số thực.
-6. **PII / Privacy Hygiene**: Tích hợp ràng buộc không đưa thông tin cá nhân/CV vào sản phẩm nộp bài (tại `01_master_builder_prompt.md`, phần bối cảnh CV đã được ẩn danh có chú thích khi đóng gói công khai).
+6. **Context-Guided Design & Boundary Control**: Prompt 1 đưa trực tiếp bối cảnh định hướng kỹ thuật nhưng tách rõ ranh giới để mã nguồn (`src/`), đầu ra (`outputs/`) và tài liệu sản phẩm không phụ thuộc hay rò rỉ thông tin cá nhân vào logic tính toán.
+

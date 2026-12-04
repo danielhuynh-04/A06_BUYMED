@@ -1,10 +1,3 @@
-# PROMPT 2 — INDEPENDENT ADVERSARIAL QA & AUDIT PROMPT (Kiểm thử độc lập, tìm lỗi & sửa lỗi)
-
-> **Vai trò trong Workflow**: Đây là bản Prompt nguyên văn cho **Phase 2 (Independent Adversarial QA Agent)**. Prompt được tách biệt khỏi Phase 1 với nguyên tắc *Zero-Trust* để phản biện, đối soát độc lập và kiểm thử phá hoại toàn bộ sản phẩm trước khi bàn giao.
-
----
-
-```markdown
 # PROMPT – KIỂM TOÁN ĐỘC LẬP VÀ KIỂM THỬ PHÁ HOẠI BUYMED A06
 
 ## VAI TRÒ
@@ -209,4 +202,3 @@ A06_BUYMED_SUBMISSION.zip
 Hãy nghiêm khắc trong quá trình kiểm toán.
 
 Mục tiêu là tìm ra lỗi trước khi nhà tuyển dụng tìm ra chúng, không phải khen ngợi sản phẩm ban đầu.
-```
